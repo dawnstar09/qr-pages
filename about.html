@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="QR 만들기 서비스 소개 페이지입니다. 서비스 목적, 제공 기능, 운영 방향과 사용자 안내를 확인할 수 있습니다.">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:title" content="사이트 소개 | QR 만들기">
+<meta property="og:description" content="QR 만들기 서비스의 목적과 기능, 운영 방향을 소개합니다.">
+<meta property="og:url" content="https://dawnstar09.github.io/qr-pages/about.html">
+<link rel="canonical" href="https://dawnstar09.github.io/qr-pages/about.html">
+<title>사이트 소개 | QR 만들기</title>
+<style>
+  :root{--paper:#e7e4da;--paper-2:#ddd9cd;--ink:#181613;--ink-soft:#4a463d;--line:#bdb8a8;--accent:#c8462e;--field:#f3f1e9;--shadow:rgba(24,22,19,.14)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;padding:44px 16px}
+  .wrap{max-width:900px;margin:0 auto}
+  .eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center}
+  .eyebrow:after{content:"";height:1px;flex:1;background:var(--line)}
+  h1{font-size:clamp(32px,6vw,56px);margin:14px 0 10px;letter-spacing:-.03em}
+  h1 b{color:var(--accent)}
+  .panel{margin-top:18px;background:var(--paper-2);border:1.5px solid var(--ink);box-shadow:8px 8px 0 var(--shadow);padding:24px;line-height:1.8}
+  h2{font-size:20px;margin:18px 0 8px}
+  p,li{font-size:15px;color:var(--ink-soft)}
+  ul{padding-left:20px}
+  nav{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+  nav a{border:1.5px solid var(--ink);background:var(--field);padding:8px 11px;font-size:12px;letter-spacing:.06em;color:inherit;text-decoration:none}
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="eyebrow">module · grid · scan</div>
+    <h1>사이트 <b>소개</b></h1>
+    <section class="panel">
+      <p>QR 만들기는 링크 또는 텍스트를 브라우저에서 즉시 QR 코드로 변환할 수 있는 정적 웹 서비스입니다. 설치 없이 사용할 수 있고, 생성 과정은 사용자 브라우저에서 처리됩니다.</p>
+      <h2>서비스 목적</h2>
+      <p>작은 매장, 개인 포트폴리오, 행사 안내, 메뉴판, 전단지 등에서 빠르게 활용할 수 있는 실용적인 QR 제작 도구를 제공하는 것이 목표입니다.</p>
+      <h2>주요 기능</h2>
+      <ul>
+        <li>링크/텍스트 입력 즉시 QR 생성</li>
+        <li>색상, 모양, 크기, 여백, 오류 복원력 조절</li>
+        <li>PNG/SVG/JPEG/WEBP 다운로드 지원</li>
+        <li>로고 업로드 또는 URL 기반 중앙 로고 적용</li>
+      </ul>
+      <h2>운영 방향</h2>
+      <p>서비스는 Cloudflare Pages 기반의 정적 구조로 운영되며, 성능과 접근성, 정책 문서의 투명성을 우선으로 개선합니다. 광고, 분석, 회원 기능이 추가될 경우 관련 정책 문구를 함께 갱신합니다.</p>
+      <nav>
+        <a href="index.html">메인으로</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="contact.html">문의/운영자 정보</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>
