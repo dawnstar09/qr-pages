@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR 만들기</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --paper:#e7e4da;
+    --paper-2:#ddd9cd;
+    --ink:#181613;
+    --ink-soft:#4a463d;
+    --line:#bdb8a8;
+    --accent:#c8462e;     /* 스캔 레이저 같은 주홍 */
+    --field:#f3f1e9;
+    --shadow:rgba(24,22,19,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    /* 종이 위 미세 격자 — QR 모듈의 메아리 */
+    background-image:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:22px 22px;
+    background-position:-1px -1px;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:48px 20px 64px;
+  }
+  .mono{font-family:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
+
+  header{width:100%;max-width:860px;margin-bottom:32px}
+  .eyebrow{
+    font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--ink-soft);
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  h1{
+    font-size:clamp(34px,7vw,58px);
+    font-weight:800;letter-spacing:-.02em;line-height:.96;
+    margin:14px 0 6px;
+  }
+  h1 b{color:var(--accent);font-weight:800}
+  .sub{font-size:14px;color:var(--ink-soft);max-width:44ch}
+
+  .panel{
+    width:100%;max-width:860px;
+    display:grid;grid-template-columns:1fr 320px;gap:0;
+    background:var(--paper-2);
+    border:1.5px solid var(--ink);
+    box-shadow:8px 8px 0 var(--shadow);
+  }
+  .controls{padding:26px 26px 30px;border-right:1.5px solid var(--ink)}
+  .output{
+    padding:26px;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-start;gap:18px;
+    background:var(--paper);
+  }
+
+  label.field{display:block;margin-bottom:20px}
+  label.field:last-of-type{margin-bottom:0}
+  .lab{
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:7px;display:flex;
+    justify-content:space-between;align-items:baseline;
+  }
+  .lab .val{color:var(--accent);font-size:12px;letter-spacing:.05em}
+
+  textarea,input[type=text]{
+    width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+    background:var(--field);border:1.5px solid var(--ink);
+    padding:11px 13px;resize:vertical;line-height:1.4;
+  }
+  textarea{min-height:90px}
+  textarea:focus,input:focus{outline:none;box-shadow:3px 3px 0 var(--shadow)}
+
+  input[type=range]{
+    width:100%;-webkit-appearance:none;appearance:none;height:3px;
+    background:var(--ink);margin:8px 0 0;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:18px;height:18px;
+    background:var(--accent);border:1.5px solid var(--ink);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;background:var(--accent);
+    border:1.5px solid var(--ink);cursor:pointer;border-radius:0;
+  }
+
+  .row{display:flex;gap:14px}
+  .row .field{flex:1}
+  .color-wrap{
+    display:flex;align-items:center;gap:9px;
+    background:var(--field);border:1.5px solid var(--ink);padding:6px 10px;
+  }
+  .color-wrap input[type=color]{
+    width:26px;height:26px;border:none;padding:0;background:none;cursor:pointer;
+  }
+  .color-wrap span{font-size:12px;letter-spacing:.06em}
+
+  .seg{display:flex;border:1.5px solid var(--ink);background:var(--field)}
+  .seg button{
+    flex:1;font-family:inherit;font-size:12px;letter-spacing:.06em;
+    padding:9px 0;background:none;border:none;cursor:pointer;color:var(--ink-soft);
+    border-right:1.5px solid var(--ink);transition:background .12s;
+  }
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--ink);color:var(--paper)}
+
+  /* QR 출력 액자 */
+  #frame{
+    position:relative;padding:16px;background:#fff;
+    border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);
+    display:flex;align-items:center;justify-content:center;
+    min-width:120px;min-height:120px;
+  }
+  #qrcode img,#qrcode canvas{display:block}
+  /* 모서리 마커 */
+  #frame::before,#frame::after{
+    content:"";position:absolute;width:13px;height:13px;
+    border:2px solid var(--accent);
+  }
+  #frame::before{top:-2px;left:-2px;border-right:none;border-bottom:none}
+  #frame::after{bottom:-2px;right:-2px;border-left:none;border-top:none}
+
+  .empty{
+    font-size:13px;color:var(--ink-soft);text-align:center;
+    padding:30px 20px;line-height:1.5;
+  }
+
+  .dl{
+    width:100%;font-family:inherit;font-size:13px;letter-spacing:.12em;
+    text-transform:uppercase;font-weight:700;
+    padding:13px;background:var(--accent);color:var(--paper);
+    border:1.5px solid var(--ink);cursor:pointer;
+    box-shadow:4px 4px 0 var(--shadow);transition:transform .08s,box-shadow .08s;
+  }
+  .dl:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+  .dl:disabled{background:var(--line);color:var(--ink-soft);cursor:not-allowed;box-shadow:none;transform:none}
+
+  footer{margin-top:30px;font-size:11px;letter-spacing:.1em;color:var(--ink-soft)}
+
+  @media(max-width:720px){
+    .panel{grid-template-columns:1fr}
+    .controls{border-right:none;border-bottom:1.5px solid var(--ink)}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow mono">module · grid · scan</div>
+    <h1>QR <b>만들기</b></h1>
+    <p class="sub">텍스트나 링크를 넣으면 바로 QR이 그려져. 색·크기·정밀도 조절해서 PNG로 내려받아.</p>
+  </header>
+
+  <main class="panel">
+    <section class="controls">
+      <label class="field">
+        <div class="lab mono"><span>내용 / 링크</span></div>
+        <textarea id="text" placeholder="https://example.com 또는 아무 텍스트"></textarea>
+      </label>
+
+      <label class="field">
+        <div class="lab mono"><span>크기</span><span class="val" id="sizeVal">256 px</span></div>
+        <input type="range" id="size" min="128" max="640" step="32" value="256">
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <div class="lab mono"><span>모듈 색</span></div>
+          <div class="color-wrap">
+            <input type="color" id="dark" value="#181613">
+            <span class="mono" id="darkHex">#181613</span>
+          </div>
+        </label>
+        <label class="field">
+          <div class="lab mono"><span>배경 색</span></div>
+          <div class="color-wrap">
+            <input type="color" id="light" value="#ffffff">
+            <span class="mono" id="lightHex">#ffffff</span>
+          </div>
+        </label>
+      </div>
+
+      <label class="field">
+        <div class="lab mono"><span>오류 복원력</span><span class="val" id="ecVal">H · 최고</span></div>
+        <div class="seg mono" id="ecSeg">
+          <button data-ec="L">L</button>
+          <button data-ec="M">M</button>
+          <button data-ec="Q">Q</button>
+          <button data-ec="H" class="on">H</button>
+        </div>
+      </label>
+    </section>
+
+    <section class="output">
+      <div id="frame">
+        <div id="qrcode"></div>
+        <div class="empty mono" id="empty">왼쪽에 내용을<br>입력하면 여기에<br>QR이 나타나</div>
+      </div>
+      <button class="dl mono" id="download" disabled>PNG 다운로드</button>
+    </section>
+  </main>
+
+  <footer class="mono">100% 브라우저에서 생성 · 입력 내용은 어디에도 전송되지 않음</footer>
+
+<script>
+(function(){
+  var textEl=document.getElementById('text');
+  var sizeEl=document.getElementById('size');
+  var sizeVal=document.getElementById('sizeVal');
+  var darkEl=document.getElementById('dark');
+  var lightEl=document.getElementById('light');
+  var darkHex=document.getElementById('darkHex');
+  var lightHex=document.getElementById('lightHex');
+  var ecSeg=document.getElementById('ecSeg');
+  var qrBox=document.getElementById('qrcode');
+  var empty=document.getElementById('empty');
+  var dlBtn=document.getElementById('download');
+
+  var ecLevel='H';
+  var ecLabel={L:'L · 낮음',M:'M · 보통',Q:'Q · 높음',H:'H · 최고'};
+  var qr=null;
+
+  function render(){
+    var text=textEl.value.trim();
+    qrBox.innerHTML='';
+    qr=null;
+    if(!text){
+      empty.style.display='block';
+      dlBtn.disabled=true;
+      return;
+    }
+    empty.style.display='none';
+    dlBtn.disabled=false;
+    var size=parseInt(sizeEl.value,10);
+    qr=new QRCode(qrBox,{
+      text:text,
+      width:size,
+      height:size,
+      colorDark:darkEl.value,
+      colorLight:lightEl.value,
+      correctLevel:QRCode.CorrectLevel[ecLevel]
+    });
+  }
+
+  function getCanvas(){
+    // qrcodejs는 환경에 따라 canvas 또는 img를 만든다
+    var c=qrBox.querySelector('canvas');
+    if(c) return Promise.resolve(c);
+    var img=qrBox.querySelector('img');
+    if(!img) return Promise.resolve(null);
+    return new Promise(function(res){
+      var cv=document.createElement('canvas');
+      var size=parseInt(sizeEl.value,10);
+      cv.width=size;cv.height=size;
+      var ctx=cv.getContext('2d');
+      var done=function(){ctx.drawImage(img,0,0,size,size);res(cv);};
+      if(img.complete) done(); else img.onload=done;
+    });
+  }
+
+  function download(){
+    getCanvas().then(function(c){
+      if(!c) return;
+      var url=c.toDataURL('image/png');
+      var a=document.createElement('a');
+      var name=(textEl.value.trim().slice(0,20).replace(/[^\w가-힣\-]/g,'_'))||'qrcode';
+      a.href=url;a.download='qr_'+name+'.png';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+    });
+  }
+
+  // 이벤트
+  textEl.addEventListener('input',render);
+  sizeEl.addEventListener('input',function(){
+    sizeVal.textContent=sizeEl.value+' px';render();
+  });
+  darkEl.addEventListener('input',function(){darkHex.textContent=darkEl.value;render();});
+  lightEl.addEventListener('input',function(){lightHex.textContent=lightEl.value;render();});
+  ecSeg.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    ecLevel=b.dataset.ec;
+    [].forEach.call(ecSeg.children,function(x){x.classList.toggle('on',x===b);});
+    document.getElementById('ecVal').textContent=ecLabel[ecLevel];
+    render();
+  });
+  dlBtn.addEventListener('click',download);
+})();
+</script>
+</body>
+</html>

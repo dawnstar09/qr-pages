@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="링크를 입력하면 색상, 점 스타일, 모서리 스타일, 로고까지 조합해 나만의 QR 코드를 브라우저에서 바로 만들 수 있는 정적 QR 제작 사이트입니다.">
+<meta name="keywords" content="QR 만들기, QR 코드 생성기, 링크 QR, 맞춤 QR 코드, QR 디자인, PNG 다운로드, SVG 다운로드">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="theme-color" content="#c8462e">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="QR 만들기 | 링크를 원하는 모양으로 바꾸는 정적 웹앱">
+<meta property="og:description" content="색상, 점 스타일, 모서리 스타일, 로고를 조합해 원하는 QR 코드를 만들고 PNG 또는 SVG로 내려받으세요.">
+<meta property="og:url" content="./">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QR 만들기">
+<meta name="twitter:description" content="링크를 원하는 모양의 QR 코드로 바꾸는 브라우저 기반 정적 웹앱입니다.">
+<link rel="canonical" href="./">
+<title>QR 만들기 | 링크를 원하는 모양으로 바꾸는 정적 웹앱</title>
+<script src="https://unpkg.com/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
+<style>
+  :root{
+    --paper:#e7e4da;
+    --paper-2:#ddd9cd;
+    --ink:#181613;
+    --ink-soft:#4a463d;
+    --line:#bdb8a8;
+    --accent:#c8462e;
+    --accent-2:#2f5b78;
+    --field:#f3f1e9;
+    --shadow:rgba(24,22,19,.14);
+    --success:#2d6b45;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:22px 22px;
+    background-position:-1px -1px;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:48px 20px 72px;
+  }
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .mono{font-family:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;
+  }
+  .skip-link:focus{
+    left:20px;top:20px;width:auto;height:auto;padding:8px 12px;
+    background:var(--ink);color:var(--paper);z-index:20;
+  }
+  header,main,footer{width:100%;max-width:1120px}
+  header{margin-bottom:26px}
+  .eyebrow{
+    font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--ink-soft);
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  h1{
+    font-size:clamp(36px,6vw,66px);
+    font-weight:800;letter-spacing:-.03em;line-height:.94;
+    margin:14px 0 10px;
+    max-width:11ch;
+  }
+  h1 b{color:var(--accent)}
+  .sub{font-size:15px;color:var(--ink-soft);max-width:62ch;line-height:1.7}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1.5px solid var(--ink);background:rgba(255,255,255,.45);
+    padding:8px 12px;font-size:12px;letter-spacing:.06em;
+    box-shadow:3px 3px 0 var(--shadow);
+  }
+  .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,.9fr);gap:20px;align-items:start}
+  .panel{background:var(--paper-2);border:1.5px solid var(--ink);box-shadow:8px 8px 0 var(--shadow)}
+  .controls{padding:26px;border-right:1.5px solid var(--ink)}
+  .output{padding:26px;display:flex;flex-direction:column;align-items:center;gap:18px;background:var(--paper)}
+  .section-title{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .field{display:block;margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .lab{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+  .lab .val{color:var(--accent);font-size:12px;letter-spacing:.05em;text-transform:none}
+  .help{font-size:12px;color:var(--ink-soft);line-height:1.5;margin-top:6px}
+  textarea,input[type=text],input[type=url],select{
+    width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+    background:var(--field);border:1.5px solid var(--ink);
+    padding:11px 13px;resize:vertical;line-height:1.4;
+  }
+  textarea{min-height:102px}
+  textarea:focus,input:focus,select:focus{outline:none;box-shadow:3px 3px 0 var(--shadow)}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 18px) calc(1em + 2px),calc(100% - 12px) calc(1em + 2px);background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:36px}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:3px;background:var(--ink);margin:8px 0 0;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;background:var(--accent);border:1.5px solid var(--ink);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--accent);border:1.5px solid var(--ink);cursor:pointer;border-radius:0}
+  .row{display:flex;gap:14px}
+  .row .field{flex:1}
+  .color-wrap,.file-wrap,.toggle-wrap{display:flex;align-items:center;gap:9px;background:var(--field);border:1.5px solid var(--ink);padding:6px 10px}
+  .color-wrap input[type=color]{width:26px;height:26px;border:none;padding:0;background:none;cursor:pointer}
+  .color-wrap span{font-size:12px;letter-spacing:.06em;white-space:nowrap}
+  .file-wrap{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .file-wrap input[type=file]{max-width:100%}
+  .toggle-wrap{justify-content:space-between}
+  .toggle-wrap label{font-size:12px;letter-spacing:.06em}
+  .toggle-wrap input{accent-color:var(--accent)}
+  .seg{display:flex;border:1.5px solid var(--ink);background:var(--field);overflow:hidden}
+  .seg button{
+    flex:1;font-family:inherit;font-size:12px;letter-spacing:.06em;
+    padding:9px 0;background:none;border:none;cursor:pointer;color:var(--ink-soft);
+    border-right:1.5px solid var(--ink);transition:background .12s,color .12s;
+  }
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--ink);color:var(--paper)}
+  .preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .preset{
+    border:1.5px solid var(--ink);background:var(--field);padding:11px 10px;
+    text-align:left;font:inherit;cursor:pointer;box-shadow:3px 3px 0 var(--shadow);
+  }
+  .preset strong{display:block;font-size:12px;margin-bottom:4px}
+  .preset span{display:block;font-size:11px;color:var(--ink-soft);line-height:1.4}
+  .preset.on{background:var(--ink);color:var(--paper)}
+  .preset.on span{color:#f1ede1}
+  .status{width:100%;border:1.5px solid var(--ink);background:#f8f6ef;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--ink-soft)}
+  .status b{color:var(--success)}
+  #frame{
+    position:relative;padding:16px;background:#fff;
+    border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);
+    display:flex;align-items:center;justify-content:center;
+    min-width:120px;min-height:120px;width:min(100%,360px);
+  }
+  #qr-canvas{display:flex;align-items:center;justify-content:center}
+  #qr-canvas svg,#qr-canvas canvas,#qr-canvas img{display:block;max-width:100%;height:auto}
+  #frame::before,#frame::after{content:"";position:absolute;width:13px;height:13px;border:2px solid var(--accent)}
+  #frame::before{top:-2px;left:-2px;border-right:none;border-bottom:none}
+  #frame::after{bottom:-2px;right:-2px;border-left:none;border-top:none}
+  .empty{font-size:13px;color:var(--ink-soft);text-align:center;padding:30px 20px;line-height:1.5}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+  .dl,.ghost{
+    width:100%;font-family:inherit;font-size:13px;letter-spacing:.12em;
+    text-transform:uppercase;font-weight:700;
+    padding:13px;background:var(--accent);color:var(--paper);
+    border:1.5px solid var(--ink);cursor:pointer;
+    box-shadow:4px 4px 0 var(--shadow);transition:transform .08s,box-shadow .08s,background .12s;
+  }
+  .ghost{background:var(--ink);color:var(--paper)}
+  .dl:hover,.ghost:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+  .dl:disabled,.ghost:disabled{background:var(--line);color:var(--ink-soft);cursor:not-allowed;box-shadow:none;transform:none}
+  .content-grid{margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .card{background:rgba(255,255,255,.45);border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:24px}
+  .card h2{font-size:18px;letter-spacing:-.02em;margin-bottom:10px}
+  .card p,.card li{font-size:14px;line-height:1.75;color:var(--ink-soft)}
+  .card ul{padding-left:18px}
+  .card li{margin-bottom:6px}
+  .full{grid-column:1/-1}
+  .footer-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .footer-nav a{display:inline-flex;border:1.5px solid var(--ink);background:var(--field);padding:8px 11px;font-size:12px;letter-spacing:.06em}
+  .privacy-box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+  .privacy-box article{border:1.5px solid var(--ink);background:#f8f6ef;padding:14px 15px}
+  .privacy-box h3{font-size:13px;margin-bottom:8px}
+  .privacy-box p{font-size:13px;line-height:1.65;color:var(--ink-soft)}
+  footer{margin-top:26px;font-size:11px;letter-spacing:.1em;color:var(--ink-soft)}
+  .tiny{font-size:11px;line-height:1.6}
+  @media(max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .controls{border-right:none;border-bottom:1.5px solid var(--ink)}
+    .content-grid{grid-template-columns:1fr}
+    .privacy-box{grid-template-columns:1fr}
+  }
+  @media(max-width:720px){
+    body{padding:40px 14px 64px}
+    .controls,.output{padding:20px}
+    .row{flex-direction:column}
+    .preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .actions{grid-template-columns:1fr}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "QR 만들기",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "description": "링크를 입력하면 색상, 점 스타일, 모서리 스타일, 로고를 조합해 QR 코드를 브라우저에서 바로 만드는 정적 웹앱입니다.",
+  "offers": {"@type": "Offer","price": "0","priceCurrency": "KRW"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question","name": "입력한 링크나 텍스트가 서버에 저장되나요?","acceptedAnswer": {"@type": "Answer","text": "현재 서비스는 브라우저에서만 QR을 생성하며, 입력값을 서버로 전송하거나 저장하지 않습니다."}},
+    {"@type": "Question","name": "어떤 형태의 QR 코드를 만들 수 있나요?","acceptedAnswer": {"@type": "Answer","text": "점 스타일, 모서리 스타일, 색상, 배경색, 로고 삽입, 오류 복원력, 출력 크기와 형식을 조합할 수 있습니다."}},
+    {"@type": "Question","name": "광고 심사용 페이지로 사용해도 되나요?","acceptedAnswer": {"@type": "Answer","text": "개인정보처리방침, 사이트 소개, 기능 소개를 포함한 정적 구조로 구성되어 있으며, 이후 애드센스나 추가 기능을 얹기 쉬운 형태로 작성되었습니다."}}
+  ]
+}
+</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+  <header>
+    <div class="eyebrow mono">module · grid · scan</div>
+    <h1>QR <b>제작</b> 웹사이트</h1>
+    <p class="sub">
+      링크를 넣고 원하는 모양을 고르면, 브라우저 안에서 바로 QR 코드를 만듭니다. 이 페이지는 Cloudflare Pages에 바로 올릴 수 있는 정적 HTML+JS 구조로 작성했으며,
+      이후 기능을 추가하기 쉽도록 설정과 렌더링 로직을 분리해 두었습니다.
+    </p>
+    <div class="hero-meta" aria-label="서비스 요약">
+      <span class="chip mono">브라우저 내 생성</span>
+      <span class="chip mono">PNG / SVG 다운로드</span>
+      <span class="chip mono">로고 업로드 지원</span>
+      <span class="chip mono">SEO + 개인정보처리방침 포함</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="layout" aria-label="QR 생성기">
+      <div class="panel controls">
+        <div class="section-title mono">designer panel</div>
+
+        <label class="field">
+          <div class="lab mono"><span>내용 / 링크</span><span class="val" id="inputState">대기 중</span></div>
+          <textarea id="inputValue" placeholder="https://example.com 또는 원하는 문구를 입력하세요"></textarea>
+          <p class="help">링크를 입력하면 자동으로 QR을 갱신합니다. URL 형식이 아니어도 일반 텍스트 QR로 생성됩니다.</p>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <div class="lab mono"><span>크기</span><span class="val" id="sizeLabel">320 px</span></div>
+            <input type="range" id="sizeValue" min="200" max="640" step="16" value="320">
+          </label>
+          <label class="field">
+            <div class="lab mono"><span>여백</span><span class="val" id="marginLabel">12 px</span></div>
+            <input type="range" id="marginValue" min="0" max="48" step="1" value="12">
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <div class="lab mono"><span>전경색</span></div>
+            <div class="color-wrap">
+              <input type="color" id="foregroundColor" value="#181613">
+              <span class="mono" id="foregroundHex">#181613</span>
+            </div>
+          </label>
+          <label class="field">
+            <div class="lab mono"><span>배경색</span></div>
+            <div class="color-wrap">
+              <input type="color" id="backgroundColor" value="#ffffff">
+              <span class="mono" id="backgroundHex">#ffffff</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <div class="lab mono"><span>오류 복원력</span><span class="val" id="errorLabel">H · 최고</span></div>
+            <div class="seg mono" id="errorButtons" role="tablist" aria-label="오류 복원력 선택">
+              <button type="button" data-value="L">L</button>
+              <button type="button" data-value="M">M</button>
+              <button type="button" data-value="Q">Q</button>
+              <button type="button" data-value="H" class="on">H</button>
+            </div>
+          </label>
+          <label class="field">
+            <div class="lab mono"><span>출력 형식</span></div>
+            <select id="downloadType">
+              <option value="png">PNG</option>
+              <option value="svg">SVG</option>
+              <option value="jpeg">JPEG</option>
+              <option value="webp">WEBP</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <div class="lab mono"><span>QR 모양 프리셋</span><span class="val" id="presetLabel">classic</span></div>
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset on" data-preset="classic"><strong>Classic</strong><span>가독성 우선</span></button>
+            <button type="button" class="preset" data-preset="soft"><strong>Soft</strong><span>둥근 점</span></button>
+            <button type="button" class="preset" data-preset="bold"><strong>Bold</strong><span>강한 대비</span></button>
+            <button type="button" class="preset" data-preset="frame"><strong>Frame</strong><span>테두리 강조</span></button>
+          </div>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <div class="lab mono"><span>점 스타일</span></div>
+            <select id="dotsType">
+              <option value="square">square</option>
+              <option value="rounded">rounded</option>
+              <option value="dots">dots</option>
+              <option value="classy">classy</option>
+              <option value="classy-rounded">classy-rounded</option>
+              <option value="extra-rounded">extra-rounded</option>
+            </select>
+          </label>
+          <label class="field">
+            <div class="lab mono"><span>모서리 모양</span></div>
+            <select id="cornersSquareType">
+              <option value="square">square</option>
+              <option value="dot">dot</option>
+              <option value="rounded">rounded</option>
+              <option value="extra-rounded">extra-rounded</option>
+              <option value="classy">classy</option>
+              <option value="classy-rounded">classy-rounded</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <div class="lab mono"><span>센터 포인트 모양</span></div>
+          <select id="cornersDotType">
+            <option value="dot">dot</option>
+            <option value="square">square</option>
+            <option value="rounded">rounded</option>
+            <option value="extra-rounded">extra-rounded</option>
+            <option value="classy">classy</option>
+            <option value="classy-rounded">classy-rounded</option>
+          </select>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <div class="lab mono"><span>로고 사용</span></div>
+            <div class="toggle-wrap">
+              <label for="logoEnabled">중앙 로고 표시</label>
+              <input type="checkbox" id="logoEnabled">
+            </div>
+          </label>
+          <label class="field">
+            <div class="lab mono"><span>로고 크기</span><span class="val" id="logoScaleLabel">0.24</span></div>
+            <input type="range" id="logoScale" min="0.10" max="0.45" step="0.01" value="0.24">
+          </label>
+        </div>
+
+        <label class="field">
+          <div class="lab mono"><span>로고 파일 또는 주소</span></div>
+          <div class="file-wrap">
+            <input type="url" id="logoUrl" placeholder="https://...">
+            <input type="file" id="logoFile" accept="image/*">
+          </div>
+          <p class="help">파일 업로드 또는 이미지 URL을 사용할 수 있습니다. 로고를 쓰지 않으면 이 칸을 비워 두세요.</p>
+        </label>
+
+        <p class="status mono" id="statusBox">입력 대기 중. 링크를 넣으면 미리보기가 생성됩니다.</p>
+
+        <div class="actions">
+          <button class="dl mono" id="downloadBtn" type="button" disabled>다운로드</button>
+          <button class="ghost mono" id="copyBtn" type="button" disabled>링크 복사</button>
+        </div>
+      </div>
+
+      <aside class="panel output" aria-label="QR 미리보기">
+        <div class="section-title mono">preview</div>
+        <div id="frame">
+          <div id="qr-canvas"></div>
+          <div class="empty mono" id="emptyState">왼쪽에서 링크와 스타일을 고르면<br>여기에 QR 미리보기가 나타납니다.</div>
+        </div>
+        <p class="tiny" id="previewNote">브라우저에서 바로 렌더링되며, 입력값은 서버로 전송하지 않습니다.</p>
+      </aside>
+    </section>
+
+    <section class="content-grid" aria-label="서비스 안내">
+      <article class="card full" id="about">
+        <h2>사이트 소개</h2>
+        <p>
+          이 사이트는 링크를 빠르게 QR 코드로 바꾸는 것을 목표로 만든 정적 웹앱입니다. Cloudflare Pages에 올리기 쉬운 단일 HTML+JS 구조로 구성했고,
+          페이지 안에서 QR의 색상, 점 모양, 모서리 모양, 여백, 크기, 오류 복원력, 로고까지 조합할 수 있도록 설계했습니다.
+        </p>
+        <p style="margin-top:10px;">
+          이후 기능을 더 붙이기 쉽도록 UI 설정과 렌더링 로직을 분리했고, 새 기능은 같은 패널 구조 안에 계속 추가할 수 있습니다.
+        </p>
+      </article>
+
+      <article class="card" id="features">
+        <h2>기능 소개</h2>
+        <ul>
+          <li>링크 또는 텍스트를 입력하면 즉시 QR 코드 생성</li>
+          <li>점 스타일, 모서리 스타일, 색상, 배경색, 크기, 여백 조정</li>
+          <li>중앙 로고 이미지 업로드 또는 URL 연결</li>
+          <li>PNG, SVG, JPEG, WEBP 형식 다운로드</li>
+          <li>설정값 자동 반영 및 future-ready 구조</li>
+        </ul>
+      </article>
+
+      <article class="card" id="privacy">
+        <h2>개인정보처리방침</h2>
+        <p>
+          현재 버전의 QR 생성 기능은 입력한 내용을 브라우저 안에서만 처리하며, 서버로 저장하거나 회원가입 정보를 요구하지 않습니다.
+          따라서 일반적인 QR 생성 과정에서 별도의 개인정보 수집이 발생하지 않습니다.
+        </p>
+      </article>
+
+      <article class="card full">
+        <div class="privacy-box">
+          <article>
+            <h3>수집 항목</h3>
+            <p>현재 QR 생성 기능은 입력한 링크, 텍스트, 스타일 값만 사용하며 외부 저장 없이 로컬에서만 렌더링합니다.</p>
+          </article>
+          <article>
+            <h3>이용 목적</h3>
+            <p>입력값을 QR 코드로 변환하고, 사용자가 선택한 스타일로 미리보기 및 다운로드 결과를 제공합니다.</p>
+          </article>
+          <article>
+            <h3>제3자 제공 및 향후 변경</h3>
+            <p>현재는 제3자에게 정보를 제공하지 않습니다. 추후 광고, 통계, 분석 기능이 추가되면 정책 문구를 함께 갱신합니다.</p>
+          </article>
+        </div>
+        <p class="tiny" style="margin-top:14px;">
+          참고: 광고 서비스가 도입되면 쿠키 또는 기기 식별자가 사용될 수 있으므로, 그 시점에 맞춰 별도 고지와 정책 업데이트가 필요합니다.
+        </p>
+      </article>
+
+      <article class="card full" id="faq">
+        <h2>자주 묻는 질문</h2>
+        <p><strong>Q. 입력한 내용이 저장되나요?</strong><br>아니요. 현재 기능은 브라우저에서만 처리하며 서버 저장을 하지 않습니다.</p>
+        <p style="margin-top:10px;"><strong>Q. 만든 QR을 어디에 쓸 수 있나요?</strong><br>명함, 포스터, 랜딩 페이지, 메뉴판, 안내문, 이벤트 페이지 등에 사용할 수 있습니다.</p>
+        <p style="margin-top:10px;"><strong>Q. 왜 정적 구조로 만들었나요?</strong><br>Cloudflare Pages 배포에 적합하고, 유지보수와 기능 확장을 단순하게 만들기 위해서입니다.</p>
+      </article>
+
+      <article class="card full" id="contact">
+        <h2>추가 안내</h2>
+        <p>
+          이 페이지는 QR 생성 도구를 중심으로 만들었지만, 향후 분석 도구, 추가 템플릿, 즐겨찾기 저장, 폴더별 QR 관리 같은 기능을 붙이기 쉬운 구조로 구성되어 있습니다.
+          상단 설정 영역과 하단 정보 영역을 분리해 두었기 때문에, 새 기능은 같은 패널이나 카드 단위로 자연스럽게 확장할 수 있습니다.
+        </p>
+        <div class="footer-nav">
+          <a href="#about">사이트 소개</a>
+          <a href="#features">기능 소개</a>
+          <a href="#privacy">개인정보처리방침</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="mono">100% 브라우저에서 생성 · 입력 내용은 서버로 전송하지 않음 · Cloudflare Pages 정적 배포에 적합한 구조</footer>
+
+<script>
+(function(){
+  var STORAGE_KEY='qr-pages-settings-v1';
+  var PRESETS={
+    classic:{label:'classic',dotsType:'square',cornersSquareType:'square',cornersDotType:'dot',foreground:'#181613',background:'#ffffff',logoScale:0.24},
+    soft:{label:'soft',dotsType:'rounded',cornersSquareType:'extra-rounded',cornersDotType:'rounded',foreground:'#1d1a17',background:'#faf6ef',logoScale:0.22},
+    bold:{label:'bold',dotsType:'classy',cornersSquareType:'classy-rounded',cornersDotType:'classy-rounded',foreground:'#0f1720',background:'#f4efe5',logoScale:0.26},
+    frame:{label:'frame',dotsType:'extra-rounded',cornersSquareType:'square',cornersDotType:'square',foreground:'#c8462e',background:'#fffaf0',logoScale:0.24}
+  };
+  var errorLabels={L:'L · 낮음',M:'M · 보통',Q:'Q · 높음',H:'H · 최고'};
+  var els={
+    inputValue:document.getElementById('inputValue'),
+    inputState:document.getElementById('inputState'),
+    sizeValue:document.getElementById('sizeValue'),
+    sizeLabel:document.getElementById('sizeLabel'),
+    marginValue:document.getElementById('marginValue'),
+    marginLabel:document.getElementById('marginLabel'),
+    foregroundColor:document.getElementById('foregroundColor'),
+    backgroundColor:document.getElementById('backgroundColor'),
+    foregroundHex:document.getElementById('foregroundHex'),
+    backgroundHex:document.getElementById('backgroundHex'),
+    errorButtons:document.getElementById('errorButtons'),
+    errorLabel:document.getElementById('errorLabel'),
+    downloadType:document.getElementById('downloadType'),
+    presetGrid:document.getElementById('presetGrid'),
+    presetLabel:document.getElementById('presetLabel'),
+    dotsType:document.getElementById('dotsType'),
+    cornersSquareType:document.getElementById('cornersSquareType'),
+    cornersDotType:document.getElementById('cornersDotType'),
+    logoEnabled:document.getElementById('logoEnabled'),
+    logoScale:document.getElementById('logoScale'),
+    logoScaleLabel:document.getElementById('logoScaleLabel'),
+    logoUrl:document.getElementById('logoUrl'),
+    logoFile:document.getElementById('logoFile'),
+    statusBox:document.getElementById('statusBox'),
+    downloadBtn:document.getElementById('downloadBtn'),
+    copyBtn:document.getElementById('copyBtn'),
+    qrCanvas:document.getElementById('qr-canvas'),
+    emptyState:document.getElementById('emptyState')
+  };
+  var state={
+    text:'',size:320,margin:12,foreground:'#181613',background:'#ffffff',
+    errorCorrection:'H',downloadType:'png',dotsType:'square',cornersSquareType:'square',
+    cornersDotType:'dot',preset:'classic',logoEnabled:false,logoScale:0.24,logoUrl:'',logoData:'',logoName:''
+  };
+  var presetButtons=[].slice.call(els.presetGrid.querySelectorAll('[data-preset]'));
+  var qr=null;
+
+  function escapeHtml(value){
+    return String(value).replace(/[&<>\"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});
+  }
+  function setStatus(message, mode){
+    els.statusBox.innerHTML=mode==='good' ? '<b>완료:</b> '+escapeHtml(message) : escapeHtml(message);
+  }
+  function clampNumber(value, min, max){
+    return Math.min(max, Math.max(min, value));
+  }
+  function normalizeText(value){
+    var text=String(value || '').trim();
+    if(!text) return '';
+    if(/^https?:\/\//i.test(text) || /^mailto:/i.test(text) || /^tel:/i.test(text)) return text;
+    if(/^www\./i.test(text)) return 'https://' + text;
+    return text;
+  }
+  function isProbablyUrl(value){
+    return /^https?:\/\//i.test(value) || /^www\./i.test(value) || /^[^\s@]+\.[^\s@]+/.test(value);
+  }
+  function persist(){
+    var snapshot={size:state.size,margin:state.margin,foreground:state.foreground,background:state.background,errorCorrection:state.errorCorrection,downloadType:state.downloadType,dotsType:state.dotsType,cornersSquareType:state.cornersSquareType,cornersDotType:state.cornersDotType,preset:state.preset,logoEnabled:state.logoEnabled,logoScale:state.logoScale,logoUrl:state.logoUrl,logoData:state.logoData,logoName:state.logoName};
+    try{localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));}catch(err){}
+  }
+  function restore(){
+    try{
+      var raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      var saved=JSON.parse(raw);
+      Object.keys(saved).forEach(function(key){if(Object.prototype.hasOwnProperty.call(state, key)) state[key]=saved[key];});
+    }catch(err){}
+  }
+  function applyPreset(name){
+    var preset=PRESETS[name] || PRESETS.classic;
+    state.preset=Object.prototype.hasOwnProperty.call(PRESETS, name) ? name : 'classic';
+    state.dotsType=preset.dotsType;
+    state.cornersSquareType=preset.cornersSquareType;
+    state.cornersDotType=preset.cornersDotType;
+    state.foreground=preset.foreground;
+    state.background=preset.background;
+    state.logoScale=preset.logoScale;
+    syncInputs();
+    renderQr();
+  }
+  function syncInputs(){
+    els.inputValue.value=state.text;
+    els.sizeValue.value=state.size;
+    els.sizeLabel.textContent=state.size+' px';
+    els.marginValue.value=state.margin;
+    els.marginLabel.textContent=state.margin+' px';
+    els.foregroundColor.value=state.foreground;
+    els.backgroundColor.value=state.background;
+    els.foregroundHex.textContent=state.foreground;
+    els.backgroundHex.textContent=state.background;
+    els.errorLabel.textContent=errorLabels[state.errorCorrection];
+    els.downloadType.value=state.downloadType;
+    els.dotsType.value=state.dotsType;
+    els.cornersSquareType.value=state.cornersSquareType;
+    els.cornersDotType.value=state.cornersDotType;
+    els.logoEnabled.checked=state.logoEnabled;
+    els.logoScale.value=state.logoScale;
+    els.logoScaleLabel.textContent=Number(state.logoScale).toFixed(2);
+    els.logoUrl.value=state.logoUrl;
+    els.presetLabel.textContent=state.preset;
+    presetButtons.forEach(function(button){button.classList.toggle('on', button.getAttribute('data-preset')===state.preset);});
+    [].slice.call(els.errorButtons.querySelectorAll('button')).forEach(function(button){button.classList.toggle('on', button.getAttribute('data-value')===state.errorCorrection);});
+    updateButtons();
+  }
+  function updateButtons(){
+    var hasText=Boolean(state.text.trim());
+    els.downloadBtn.disabled=!hasText;
+    els.copyBtn.disabled=!hasText || !isProbablyUrl(state.text.trim());
+  }
+  function buildOptions(){
+    var data=normalizeText(state.text);
+    var logo=state.logoEnabled ? (state.logoData || state.logoUrl || '') : '';
+    var options={width:state.size,height:state.size,type:'svg',data:data,margin:state.margin,qrOptions:{errorCorrectionLevel:state.errorCorrection},dotsOptions:{color:state.foreground,type:state.dotsType},cornersSquareOptions:{color:state.foreground,type:state.cornersSquareType},cornersDotOptions:{color:state.foreground,type:state.cornersDotType},backgroundOptions:{color:state.background}};
+    if(logo){options.image=logo;options.imageOptions={crossOrigin:'anonymous',margin:6,imageSize:clampNumber(state.logoScale,0.1,0.45),hideBackgroundDots:true};}
+    return options;
+  }
+  function ensureQr(){
+    if(qr) return qr;
+    qr=new QRCodeStyling(buildOptions());
+    qr.append(els.qrCanvas);
+    return qr;
+  }
+  function renderQr(){
+    var data=normalizeText(state.text);
+    updateButtons();
+    if(!data){
+      els.emptyState.style.display='block';
+      els.qrCanvas.innerHTML='';
+      els.downloadBtn.disabled=true;
+      els.copyBtn.disabled=true;
+      els.inputState.textContent='대기 중';
+      setStatus('입력 대기 중. 링크를 넣으면 미리보기가 생성됩니다.');
+      persist();
+      return;
+    }
+    els.emptyState.style.display='none';
+    var options=buildOptions();
+    if(!qr){qr=new QRCodeStyling(options);qr.append(els.qrCanvas);}else{qr.update(options);}
+    els.inputState.textContent=isProbablyUrl(data) ? 'URL 감지' : '텍스트 QR';
+    els.downloadBtn.disabled=false;
+    els.copyBtn.disabled=!isProbablyUrl(data);
+    setStatus('미리보기가 갱신되었습니다.', 'good');
+    persist();
+  }
+  function copyLink(){
+    var text=normalizeText(state.text);
+    if(!text || !isProbablyUrl(text)) return;
+    navigator.clipboard.writeText(text).then(function(){setStatus('링크를 클립보드에 복사했습니다.', 'good');}).catch(function(){setStatus('클립보드 복사에 실패했습니다. 브라우저 권한을 확인하세요.');});
+  }
+  function downloadQr(){
+    if(!normalizeText(state.text)) return;
+    ensureQr();
+    qr.download({name:'qr-code', extension:state.downloadType || 'png'}).catch(function(){setStatus('다운로드에 실패했습니다. 다른 출력 형식으로 다시 시도하세요.');});
+  }
+  function setPreset(name){
+    applyPreset(name);
+    persist();
+    setStatus('"'+name+'" 프리셋을 적용했습니다.', 'good');
+  }
+  function handleLogoFile(file){
+    if(!file){state.logoData='';state.logoName='';renderQr();return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      state.logoData=String(reader.result || '');
+      state.logoName=file.name;
+      state.logoEnabled=true;
+      syncInputs();
+      renderQr();
+      setStatus('로고 파일 "'+file.name+'"을 적용했습니다.', 'good');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  restore();
+  state.preset=Object.prototype.hasOwnProperty.call(PRESETS, state.preset) ? state.preset : 'classic';
+  applyPreset(state.preset);
+  syncInputs();
+  if(state.logoData && !state.logoUrl){state.logoEnabled=true;}
+  els.inputState.textContent='대기 중';
+
+  els.inputValue.addEventListener('input',function(){state.text=els.inputValue.value;renderQr();});
+  els.sizeValue.addEventListener('input',function(){state.size=parseInt(els.sizeValue.value,10);els.sizeLabel.textContent=state.size+' px';renderQr();});
+  els.marginValue.addEventListener('input',function(){state.margin=parseInt(els.marginValue.value,10);els.marginLabel.textContent=state.margin+' px';renderQr();});
+  els.foregroundColor.addEventListener('input',function(){state.foreground=els.foregroundColor.value;els.foregroundHex.textContent=state.foreground;renderQr();});
+  els.backgroundColor.addEventListener('input',function(){state.background=els.backgroundColor.value;els.backgroundHex.textContent=state.background;renderQr();});
+  els.errorButtons.addEventListener('click',function(event){var button=event.target.closest('button');if(!button) return;state.errorCorrection=button.getAttribute('data-value');els.errorLabel.textContent=errorLabels[state.errorCorrection];syncInputs();renderQr();});
+  els.downloadType.addEventListener('change',function(){state.downloadType=els.downloadType.value;persist();});
+  presetButtons.forEach(function(button){button.addEventListener('click',function(){setPreset(button.getAttribute('data-preset'));});});
+  els.dotsType.addEventListener('change',function(){state.preset='custom';state.dotsType=els.dotsType.value;syncInputs();renderQr();});
+  els.cornersSquareType.addEventListener('change',function(){state.preset='custom';state.cornersSquareType=els.cornersSquareType.value;syncInputs();renderQr();});
+  els.cornersDotType.addEventListener('change',function(){state.preset='custom';state.cornersDotType=els.cornersDotType.value;syncInputs();renderQr();});
+  els.logoEnabled.addEventListener('change',function(){state.logoEnabled=els.logoEnabled.checked;renderQr();});
+  els.logoScale.addEventListener('input',function(){state.logoScale=parseFloat(els.logoScale.value);els.logoScaleLabel.textContent=state.logoScale.toFixed(2);renderQr();});
+  els.logoUrl.addEventListener('input',function(){state.logoUrl=els.logoUrl.value.trim();if(state.logoUrl){state.logoEnabled=true;els.logoEnabled.checked=true;}renderQr();});
+  els.logoFile.addEventListener('change',function(){var file=els.logoFile.files && els.logoFile.files[0];handleLogoFile(file);});
+  els.downloadBtn.addEventListener('click',downloadQr);
+  els.copyBtn.addEventListener('click',copyLink);
+  renderQr();
+})();
+</script>
+</body>
+</html>
